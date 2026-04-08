@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo } from 'react'
 import { SlidersHorizontal, X, ChevronDown, ChevronUp } from 'lucide-react'
 import type { Genre, Platform, FilterState } from '@/shared/types'
 import { useTranslation } from '@/shared/i18n'
-import { cn } from '@/shared/utils'
 
 interface FilterPanelProps {
   filters: FilterState

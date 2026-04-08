@@ -3,13 +3,12 @@ import { Trash2, ShoppingBag, ArrowLeft } from 'lucide-react'
 import { useCartStore } from './store'
 import { useTranslation } from '@/shared/i18n'
 import { LazyImage, EmptyState } from '@/shared/components'
-import { formatPrice, getDiscountedPrice, formatDiscount } from '@/shared/utils'
+import { formatPrice, getDiscountedPrice } from '@/shared/utils'
 
 export function CartPage() {
   const { t } = useTranslation()
   const items = useCartStore(s => s.items)
   const removeItem = useCartStore(s => s.removeItem)
-  const clearCart = useCartStore(s => s.clearCart)
   const totalPrice = useCartStore(s => s.totalPrice())
 
   if (items.length === 0) {

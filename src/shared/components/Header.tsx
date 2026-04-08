@@ -5,7 +5,6 @@ import { useTranslation } from '@/shared/i18n'
 import { useTheme } from '@/shared/theme'
 import { useCartStore } from '@/features/cart/store'
 import { useWishlistStore } from '@/features/wishlist/store'
-import { cn } from '@/shared/utils'
 
 export function Header() {
   const { t, locale, setLocale } = useTranslation()

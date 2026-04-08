@@ -180,7 +180,7 @@ export const games: Game[] = [
     coverImage: 'https://cdn.cloudflare.steamstatic.com/steam/apps/105600/library_600x900.jpg',
     headerImage: 'https://cdn.cloudflare.steamstatic.com/steam/apps/105600/header.jpg',
     screenshots: [{ id: 's10-1', url: 'https://cdn.cloudflare.steamstatic.com/steam/apps/105600/ss_891823ef6170d10d9f4c399f18706d31215b2e5a.1920x1080.jpg', alt: 'Mundo subterrâneo' }],
-    platforms: ['pc', 'playstation', 'xbox', 'nintendo'], genres: ['adventure', 'sandbox'],
+    platforms: ['pc', 'playstation', 'xbox', 'nintendo'], genres: ['adventure', 'survival'],
     metacriticScore: 83, tags: ['Sobrevivência', 'Crafting', '2D'],
     systemRequirements: {
       minimum: { os: 'Windows XP', processor: '2.0 GHz', memory: '2.5 GB RAM', graphics: '128MB', storage: '200 MB' },
@@ -350,7 +350,7 @@ export const games: Game[] = [
     coverImage: 'https://cdn.cloudflare.steamstatic.com/steam/apps/632470/library_600x900.jpg',
     headerImage: 'https://cdn.cloudflare.steamstatic.com/steam/apps/632470/header.jpg',
     screenshots: [{ id: 's20-1', url: 'https://cdn.cloudflare.steamstatic.com/steam/apps/632470/ss_891823ef6170d10d9f4c399f18706d31215b2e5a.1920x1080.jpg', alt: 'Revachol' }],
-    platforms: ['pc', 'playstation', 'switch'], genres: ['rpg', 'indie'],
+    platforms: ['pc', 'playstation', 'nintendo'], genres: ['rpg', 'indie'],
     metacriticScore: 97, tags: ['Narrativa', 'Isométrico', 'Filosófico'],
     systemRequirements: {
       minimum: { os: 'Windows 7', processor: 'Intel Core 2 Duo', memory: '2 GB RAM', graphics: '512 MB', storage: '20 GB' },
@@ -615,7 +615,7 @@ export const games: Game[] = [
     screenshots: [
       { id: 's34-1', url: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1328670/capsule_616x353.jpg', alt: 'Comandante Shepard e sua equipe' },
     ],
-    platforms: ['pc', 'playstation', 'xbox'], genres: ['action', 'rpg', 'sci-fi'],
+    platforms: ['pc', 'playstation', 'xbox'], genres: ['action', 'rpg', 'shooter'],
     metacriticScore: 86, tags: ['Ficção Científica', 'Escolhas Importam', 'RPG Espacial'],
     systemRequirements: {
       minimum: { os: 'Windows 10 64-bit', processor: 'Intel Core i5 3570 or AMD FX-8350', memory: '8 GB RAM', graphics: 'GPU: NVIDIA GTX 760, AMD Radeon 7970', storage: '120 GB' },
