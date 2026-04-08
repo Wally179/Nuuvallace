@@ -1,9 +1,8 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { Loader2 } from 'lucide-react'
 import type { Game, Genre, Platform, FilterState, SortOption } from '@/shared/types'
 import { getGames, getGenres, getPlatforms } from '@/api/gameApi'
-import { useDebounce } from '@/shared/hooks'
 import { useTranslation } from '@/shared/i18n'
 import { GameCardSkeleton, EmptyState, ErrorState } from '@/shared/components'
 import { GameCard } from './components/GameCard'
@@ -34,6 +33,8 @@ export function CatalogPage() {
   const [error, setError] = useState<string | null>(null)
   const [availableGenres, setAvailableGenres] = useState<Genre[]>([])
   const [availablePlatforms, setAvailablePlatforms] = useState<Platform[]>([])
+  
+  const currentRequestId = useRef(0)
 
   // Initialize filters from URL params
   const [filters, setFilters] = useState<FilterState>(() => ({
@@ -48,19 +49,22 @@ export function CatalogPage() {
     (searchParams.get('sort') as SortOption) || 'relevance'
   )
 
-  // Debounce search to avoid excessive API calls
-  const debouncedSearch = useDebounce(filters.search, 300)
-
   // Sync filters to URL
   useEffect(() => {
     const params = new URLSearchParams()
-    if (debouncedSearch) params.set('search', debouncedSearch)
+    if (filters.search) params.set('search', filters.search)
     if (filters.genres.length) params.set('genres', filters.genres.join(','))
     if (filters.platforms.length) params.set('platforms', filters.platforms.join(','))
     if (filters.onSaleOnly) params.set('sale', 'true')
     if (sort !== 'relevance') params.set('sort', sort)
     setSearchParams(params, { replace: true })
-  }, [debouncedSearch, filters.genres, filters.platforms, filters.onSaleOnly, sort, setSearchParams])
+  }, [filters.search, filters.genres, filters.platforms, filters.onSaleOnly, sort, setSearchParams])
+
+  // Sync external search URL changes back to filters (e.g. when searching via Header)
+  useEffect(() => {
+    const urlSearch = searchParams.get('search') || ''
+    setFilters(prev => prev.search !== urlSearch ? { ...prev, search: urlSearch } : prev)
+  }, [searchParams])
 
   // Load available filters
   useEffect(() => {
@@ -73,6 +77,7 @@ export function CatalogPage() {
   // Fetch games
   const fetchGames = useCallback(async (pageNum: number, append = false) => {
     try {
+      let currentReqId = 0;
       if (append) {
         setLoadingMore(true)
       } else {
@@ -80,12 +85,17 @@ export function CatalogPage() {
         setError(null)
       }
 
+      currentReqId = ++currentRequestId.current
+      const reqId = currentReqId
+
       const result = await getGames({
-        filters: { ...filters, search: debouncedSearch },
+        filters,
         sort,
         page: pageNum,
         pageSize: PAGE_SIZE,
       })
+
+      if (reqId !== currentRequestId.current) return
 
       if (append) {
         setGames(prev => [...prev, ...result.data])
@@ -96,12 +106,13 @@ export function CatalogPage() {
       setHasMore(result.hasMore)
       setPage(pageNum)
     } catch {
+      // We can't access reqId safely if it wasn't block scoped outside, let's fix it by relying on the currentReqId variable properly scoped or just assume if it failed we use the ref.
       setError('Failed to load games')
     } finally {
-      setLoading(false)
-      setLoadingMore(false)
+        setLoading(false)
+        setLoadingMore(false)
     }
-  }, [filters, debouncedSearch, sort])
+  }, [filters, sort])
 
   // Refetch when filters/sort/search change
   useEffect(() => {

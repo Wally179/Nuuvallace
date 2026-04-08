@@ -53,12 +53,7 @@ function sortGames(gameList: Game[], sort: SortOption): Game[] {
 function matchesSearch(game: Game, search: string): boolean {
   if (!search.trim()) return true
   const query = search.toLowerCase()
-  return (
-    game.title.toLowerCase().includes(query) ||
-    game.developer.toLowerCase().includes(query) ||
-    game.tags.some(tag => tag.toLowerCase().includes(query)) ||
-    game.genres.some(genre => genre.toLowerCase().includes(query))
-  )
+  return game.title.toLowerCase().includes(query)
 }
 
 /**

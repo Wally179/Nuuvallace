@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router'
 import { Layout } from '@/shared/components'
 import { ThemeProvider } from '@/shared/theme'
 import { I18nProvider } from '@/shared/i18n'
-import { Skeleton } from '@/shared/components'
+import { Skeleton, ErrorBoundary } from '@/shared/components'
 
 // Code-split routes — each page is a separate chunk
 const CatalogPage = lazy(() =>
@@ -36,44 +36,46 @@ export function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<Layout />}>
-              <Route
-                index
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <CatalogPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/game/:slug"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <GameDetailsPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/cart"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <CartPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/wishlist"
-                element={
-                  <Suspense fallback={<PageLoading />}>
-                    <WishlistPage />
-                  </Suspense>
-                }
-              />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <ErrorBoundary>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route
+                  index
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <CatalogPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/game/:slug"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <GameDetailsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/cart"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <CartPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/wishlist"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <WishlistPage />
+                    </Suspense>
+                  }
+                />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </ErrorBoundary>
       </I18nProvider>
     </ThemeProvider>
   )

@@ -104,9 +104,24 @@ body {
 }
 
 /* Light mode */
+.light {
+  /* Invert surface colors for light mode */
+  --color-surface-950: #eff6ff; /* Page background (Tailwind blue-50) */
+  --color-surface-900: #dbeafe; /* Slightly darker (blue-100) */
+  --color-surface-800: #f5faff; /* Cards (almost white with blue tint) */
+  --color-surface-700: #bfdbfe; /* Borders (blue-200) */
+  --color-surface-600: #93c5fd; /* Borders dark (blue-300) */
+  --color-surface-500: #60a5fa; /* Muted text (blue-400) */
+  --color-surface-400: #3b82f6; /* Normal text (blue-500) */
+  --color-surface-300: #1e40af; /* Titles (blue-800) */
+  --color-surface-200: #1e3a8a; /* Strong titles (blue-900) */
+  --color-surface-100: #172554; /* Primary text (blue-950) */
+  --color-surface-50:  #080e21; /* Extreme contrast */
+}
+
 .light body {
-  background-color: #f8fafc;
-  color: #1e293b;
+  background-color: var(--color-surface-950);
+  color: var(--color-surface-100);
 }
 
 /* ============================================
@@ -173,7 +188,7 @@ body {
 }
 
 .light .glass {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(248, 250, 252, 0.7);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(99, 102, 241, 0.15);
 }

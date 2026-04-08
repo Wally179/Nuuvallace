@@ -38,10 +38,13 @@ export function Header() {
   const handleSearchSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault()
-      if (searchQuery.trim()) {
-        navigate(`/?search=${encodeURIComponent(searchQuery.trim())}`)
-        setSearchOpen(false)
+      const query = searchQuery.trim()
+      if (query) {
+        navigate(`/?search=${encodeURIComponent(query)}`)
+      } else {
+        navigate(`/`)
       }
+      setSearchOpen(false)
     },
     [searchQuery, navigate]
   )
@@ -53,6 +56,10 @@ export function Header() {
           {/* Logo */}
           <Link
             to="/"
+            onClick={() => {
+              setSearchQuery('')
+              setSearchOpen(false)
+            }}
             className="flex items-center gap-2 group"
             aria-label="Nuuvallace Home"
           >

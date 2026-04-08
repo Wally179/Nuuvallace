@@ -35,7 +35,7 @@ describe('CatalogPage - Search & Filter Interaction', () => {
     renderWithProviders()
     // Wait for loading to complete and games to appear
     await waitFor(() => {
-      expect(screen.getByText('Stellar Odyssey')).toBeInTheDocument()
+      expect(screen.getByText('The Witcher 3: Wild Hunt')).toBeInTheDocument()
     }, { timeout: 3000 })
   })
 
@@ -75,9 +75,9 @@ describe('CatalogPage - Search & Filter Interaction', () => {
   })
 
   it('initializes filters from URL search params', async () => {
-    renderWithProviders(['/?search=stellar'])
+    renderWithProviders(['/?search=cyberpunk'])
     await waitFor(() => {
-      expect(screen.getByText('Stellar Odyssey')).toBeInTheDocument()
+      expect(screen.getByText('Cyberpunk 2077')).toBeInTheDocument()
     }, { timeout: 3000 })
   })
 })

@@ -1,4 +1,5 @@
 import { Gamepad2 } from 'lucide-react'
+import { Link } from 'react-router'
 import { useTranslation } from '@/shared/i18n'
 
 export function Footer() {
@@ -10,8 +11,10 @@ export function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2">
-            <Gamepad2 className="w-5 h-5 text-brand-400" aria-hidden="true" />
-            <span className="font-semibold text-surface-200">Nuuvallace</span>
+            <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <Gamepad2 className="w-5 h-5 text-brand-400" aria-hidden="true" />
+              <span className="font-semibold text-surface-200">Nuuvallace</span>
+            </Link>
             <span className="text-surface-500 text-sm">— {t('footer.tagline')}</span>
           </div>
 

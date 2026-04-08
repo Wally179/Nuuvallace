@@ -84,6 +84,19 @@ export function GameDetailsPage() {
 
   return (
     <div className="animate-fade-in">
+      {/* Sticky Back Navigation */}
+      <div className="sticky top-16 z-40 bg-surface-950/80 backdrop-blur-md border-b border-surface-800 py-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-surface-300 hover:text-brand-400 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            {t('game.backToCatalog')}
+          </Link>
+        </div>
+      </div>
+
       {/* Hero */}
       <section className="relative h-64 sm:h-80 lg:h-96 overflow-hidden">
         <LazyImage
@@ -93,13 +106,6 @@ export function GameDetailsPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/60 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 max-w-7xl mx-auto">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1 text-sm text-surface-300 hover:text-surface-100 transition-colors mb-3"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t('game.backToCatalog')}
-          </Link>
           <h1 className="text-2xl sm:text-4xl font-bold text-white">{game.title}</h1>
           <p className="text-surface-300 mt-1">{game.developer}</p>
         </div>
