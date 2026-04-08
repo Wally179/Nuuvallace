@@ -84,7 +84,7 @@ A função `gameApi.ts` é 100% assíncrona, simula falhas e delays de latência
 
 ---
 
-## 🛡️ Segurança & Qualidade (Nível Sênior)
+## 🛡️ Segurança & Qualidade
 
 - **Error Boundaries:** A aplicação não trava com a fatídica "White Screen of Death". Se algum `Promise` ou ciclo de `Render` quebrar o React, a nossa arquitetura intercepta e exibe uma tela gentil de *Fallback de Recuperação*.
 - **Content Security Policy (CSP):** Empregamos as *Meta Tags de Segurança* no arquivo central para previnir injeções indesejadas (XSS). O navegador literalmente "bloqueia" imagens que não venham de lugares que não confiamos (como Steam/Picsum), demonstrando controle rígido de tráfego de domínio.
