@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router'
 import { Layout } from '@/shared/components'
 import { ThemeProvider } from '@/shared/theme'
 import { I18nProvider } from '@/shared/i18n'
@@ -32,12 +32,23 @@ function PageLoading() {
   )
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
+
 export function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
         <ErrorBoundary>
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route element={<Layout />}>
                 <Route
