@@ -30,6 +30,7 @@ export function useIntersectionObserver({
     const element = ref.current
     if (!element) return
     if (triggerOnce && hasIntersected) return
+    if (typeof IntersectionObserver === 'undefined') return
 
     const observer = new IntersectionObserver(
       ([entry]) => {

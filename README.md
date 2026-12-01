@@ -1,112 +1,74 @@
 # 🎮 Nuuvallace — Loja Digital de Jogos
 
-Um projeto Full-Front-End de e-commerce digital de video-games, focado em **alta performance**, **arquitetura limpa**, e **experiência do usuário (UX)**. O projeto busca servir como um case prático de portfólio.
+Um projeto Full-Front-End de e-commerce digital de video-games, focado em **alta performance**, **arquitetura limpa**, **resiliência de dados** e **experiência do usuário (UX)**.
 
-Inspirado na usabilidade, estrutura de negócios e design contemporâneo de projetos líderes de mercado como a **Nuuvem**, o *Nuuvallace* foi pensado para impressionar do código ao visual.
-
-> **Nota:** Este é um projeto de simulação profissional para portfólio. As decisões de arquitetura e mitigação de vulnerabilidades foram intencionais e documentadas abaixo.
+Inspirado na usabilidade e estrutura de negócios de lojas líderes como a **Nuuvem**, o *Nuuvallace* combina um catálogo curado de 44 jogos reais (incluindo títulos Free-to-Play) com **integrações reais de APIs públicas em tempo real** e fallback automático para garantir funcionamento contínuo mesmo offline.
 
 ---
 
 ## 🚀 Como Executar Localmente
 
-O projeto não depende de nenhuma chave de API secreta, facilitando o start imediato!
+O projeto funciona imediatamente sem chaves de API obrigatórias!
 
 ```bash
-# Clone este repositório
-git clone <url-do-repositorio>
-cd nuuvallace
-
 # Instale as dependências
 npm install
 
-# Inicie o servidor em ambiente de desenvolvimento (Vite)
+# Inicie o servidor de desenvolvimento (Vite + Proxies locais)
 npm run dev
 
-# Execute a suíte de testes (Vitest)
+# Execute o linter (ESLint)
+npm run lint
+
+# Execute a suíte de testes automatizados (Vitest)
 npm test
 
-# Verifique o build para produção
+# Verifique a checagem de tipos e build de produção
 npm run build
 ```
 
 ---
 
-## 🧱 Stack Tecnológico & Racional
+## 🌐 Fontes de Dados & APIs Conectadas (Arquitetura Híbrida)
 
-Para escalar de forma previsível e performática, cada dependência foi escolhida visando o menor ruído possível na bundle final.
+Para evitar que o projeto quebre por rate-limits ou ausência de chaves secretas, implementamos uma **camada de dados híbrida com cache TTL e fallback gracioso**:
 
-| Tecnologia | Motivação |
-|---|---|
-| **React 19** | Biblioteca de UI padrão do mercado. Uso assíduo de extensões de hooks visando renderizações controladas (`useCallback`, `Suspense`, `lazy`). |
-| **Vite 8** | Servidor de desenvolvimento rápido, suportando tree-shaking massivo e separação nativa de chunks (HMR relâmpago). |
-| **TypeScript 6** | A espinha dorsal da arquitetura. Tipagem estrita não apenas para ferramentas de log, mas como documentação funcional base. |
-| **TailwindCSS v4** | CSS zero-runtime. Uso agressivo do novo motor (alpha/v4) de `@theme` e *CSS Variables* nativas para refatoração de light/dark modes com 0% re-renders via classes condicionais. |
-| **Zustand 5** | Selecionado no lugar do *Redux/Context API*. Garantimos gerenciamento de `store` limpo (Carrinho/Lista de Desejos) pesando menos de 1kb, e com persistência via `localStorage` imbutida nativamente. |
-| **React Router 7** | Roteamento Client-Side (SPA) focado em lazy-loading. Filtros do catálogo alteram a URL permitindo que Views inteiras sejam favoritadas/compartilhadas. |
-
----
-
-## 🏗️ Arquitetura Feature-First (Limpa)
-
-O projeto foi dividido pensando não no aspecto visual (Pages vs Widgets), mas através das áreas de funcionalidade / domínio.
-
-```
-src/
-├── api/                    # "Mock" Inteligente do Backend (com delay na rede)
-├── data/                   # JSON estático consumindo Imagens Oficiais da Cloudflare
-├── features/               # Módulos restritos ao próprio domínio
-│   ├── catalog/            # Lógica e Views do Catálogo (Busca, Filtros, Listagem)
-│   ├── game-details/       # Detalhes e UX de Mídia do Jogo
-│   ├── cart/               # Workflow de Cesta e Persistência
-│   └── wishlist/           # Workflow de Desejos
-├── shared/                 # Código transversal partilhado (Design System, Contextos)
-│   ├── components/         # Skeletons, ErrorBoundaries, Headers
-│   ├── hooks/              # useDebounce, etc.
-│   ├── i18n/               # Provider Nativo p/ PT-BR e EN
-│   └── theme/              # Dark/Light nativo
-└── App.tsx                 # Rotas Base + Error Boundary Central
-```
-
-### O Paradigma dos Dados (CDN vs API Rate Limits)
-
-Em vez de bater nas APIs gratuitas (como RAWG ou IGDB) e potencialmente travar o projeto de avaliação nas mãos de um recrutador devido ao limite de créditos no *Rate Limit*, **decidi arquitetar um Backend Sintético**. 
-A função `gameApi.ts` é 100% assíncrona, simula falhas e delays de latência, provendo metadados completos de +40 jogos. Tudo isso importando assets e imagens oficiais reais através da cdn pública oficial (`cdn.cloudflare.steamstatic.com`). *Eficiência garantida, apresentação perfeita!*
+| Fonte / API | Uso no Projeto | Modo de Conexão |
+|---|---|---|
+| **CheapShark Public API (`v1.0`)** | Radar de ofertas ao vivo (`/deals`), comparador multi-loja na página do jogo e **menor preço histórico**. | CORS nativo no browser (sem API key) + fallback local |
+| **AwesomeAPI Economia & Frankfurter (ECB)** | Cotação comercial ao vivo **BRL ↔ USD ↔ EUR** com seletor de moeda no Header. | CORS nativo (sem API key) + cache 30 min + fallback |
+| **Steam Multi-CDN** | Capas 16:9, headers e screenshots com failover automático (`fastly` → `cloudflare` → `akamai`). | CDN pública + `LazyImage` com `IntersectionObserver` |
+| **Steam Storefront + ProtonDB + GamerPower** | Enriquecimento opcional de screenshots HD, selos **Steam Deck Verified / ProtonDB** e **Giveaways gratuitos**. | Vite Dev/Preview Proxy (`/proxy/*`) com degradação graciosa em builds estáticos |
+| **Catálogo Curado Local (`44 jogos`)** | Base completa em PT-BR e EN com especificações técnicas, gêneros, plataformas e títulos F2P. | Assíncrono via `gameApi.ts` |
 
 ---
 
-## ⚡ Performance em Destaque
+## ✨ Funcionalidades Principais
 
-1. **Lazy Loading Total (Code Splitting):** Através de `React.lazy`, acessar o catálogo não exige baixar as rotas de Cart ou Detalhes.
-2. **Chunking Estratégico:** No `vite.config.ts`, as bibliotecas de terceiros pesadas (`react-dom`, `react-router`, `zustand`) são aglomeradas em um `vendor.js` e em módulos independentes que o browser guarda permanentemente em disco (Cache).
-3. **Observabilidade Ociosa (IntersectionObserver):** Criamos a tag `LazyImage.tsx` com `triggerOnce`. Imagens de capas dos jogos só existem/baixam quando alcançam seu campo de visão no display. (0% layout shift, alto Lighthouse Score).
-4. **Sem CSS-in-JS Engine:** TailwindCSS não emite JS que bloqueie o navegador de pintar a tela (TBT nulo). Mudar pro Modo Claro (`.light`) é feito por troca imediata de ponteiros RGB em variáveis CSS `(--color-surface)`.
-
----
-
-## 🛡️ Segurança & Qualidade
-
-- **Error Boundaries:** A aplicação não trava com a fatídica "White Screen of Death". Se algum `Promise` ou ciclo de `Render` quebrar o React, a nossa arquitetura intercepta e exibe uma tela gentil de *Fallback de Recuperação*.
-- **Content Security Policy (CSP):** Empregamos as *Meta Tags de Segurança* no arquivo central para previnir injeções indesejadas (XSS). O navegador literalmente "bloqueia" imagens que não venham de lugares que não confiamos (como Steam/Picsum), demonstrando controle rígido de tráfego de domínio.
-- **Segurança de Links:** Todos os componentes estão preparados contra roubos de sessões via `window.opener` exploits através das configurações de no-referrer.
+- **Hero Carousel em Destaque:** Rotação de jogos em destaque com controle de pausa/navegação e compra rápida.
+- **Catálogo Inteligente:** Filtros por gênero, plataforma, faixa de preço dinâmica (até R$ 400), presets rápidos (*Grátis*, *Até R$ 50*, *Até R$ 100*), chips removíveis, visualização em **Grade / Lista** e sincronização completa via URL.
+- **Command Palette (`Ctrl + K`):** Busca instantânea com debounce por título, estúdio ou tag, histórico de buscas recentes e navegação por teclado (`↑` `↓` `Enter` `Esc`).
+- **Radar de Ofertas ao Vivo (`/deals`):** Listagem dinâmica via CheapShark com filtros por loja, desconto mínimo e conversão automática para a moeda ativa.
+- **Detalhes do Jogo (`/game/:slug`):** Galeria com **Lightbox** em tela cheia, comparador de preços ao vivo, perfil de hardware (*Leve / Intermediário / High-End*), jogos relacionados e compartilhamento.
+- **Carrinho & Checkout Simulado (`/cart`):** Suporte a cupons (`NUUV10`, `GAMER20`, `PRIMEIRACOMPRA`), detalhamento de economia e modal de finalização (PIX / Cartão) que gera chaves digitais de ativação.
+- **Minha Biblioteca (`/library`):** Armazena jogos desbloqueados com exibição e cópia segura das chaves digitais (`XXXXX-XXXXX-XXXXX`).
 
 ---
 
-## ♿ Acessibilidade (A11y) & UX
+## 🧱 Stack Tecnológico
 
-Este projeto conta com dezenas de pequenos detalhes que humanizam o App:
-* **Dark / Light Premium:** O Modo Claro inverte os tons das paletas *Surface* com inteligência visual, contrastando chumbo com as cores da marca.
-* **Leitor de Tela:** Atalhos "Skip To Content" amigáveis, `aria-labels` e tags semânticas `<main>`, `<aside>`, `<nav>`.
-* **Motor Automático de Skeletons:** Nenhum Spinner chato! Quando a internet (simulada) falha no tempo, esqueletos brilhantes mostram exatamente o formato exato da div do componente final aguardando o conteúdo, melhorando a *Percepção Visual de Loading*.
-* **Busca e Atalhos Intuitivos:** Basta apertar `Ctrl + K` em qualquer lugar para pular para a Busca Principal do Header.
-
----
-
-## 🧪 Testes de Domínio
-
-Projeto possui testes com foco principal no que realmente importa em um e-commerce: comportamento de componente de Produto!
-- Testes cobrindo validação total das mecânicas do **Catálogo**, sync de parâmetros HTTP URL, renders baseados no **GameCard**, lógicas que testam a taxação/abatimento de juros, e exibição condicional de badgets para "Gratuitos" e "Promoções". *(Rode npm test)*.
+- **React 19** (`lazy`, `Suspense`, hooks customizados)
+- **TypeScript 6** (tipagem estrita com `erasableSyntaxOnly` e `verbatimModuleSyntax`)
+- **Vite 8** (chunking manual para `vendor`, `router`, `state` e proxy de desenvolvimento)
+- **TailwindCSS v4** (`@theme`, Dark Mode e Light Mode editorial WCAG AA+)
+- **Zustand 5** (stores persistidas em `localStorage` para Carrinho, Wishlist, Biblioteca e Moeda)
+- **React Router 7** (code splitting por rota + página 404 dedicada)
+- **Vitest + Testing Library** (testes unitários e de integração)
 
 ---
 
-*Desenvolvido focado no detalhe. Código é o pilar que sustenta o design.*
+## 🎨 Tipografia & Acessibilidade (A11y)
+
+- **Sistema Tipográfico em 3 Camadas:** `Space Grotesk` (Display/Títulos), `Inter` (Leitura/UI) e `JetBrains Mono` com `tabular-nums` (Preços, Badges e Chaves).
+- **Contraste & Tema:** Dark/Light mode via variáveis CSS sem re-renders JS; overlays dedicados sobre imagens garantindo legibilidade em qualquer tema.
+- **Navegação & Semântica:** Atalho *Skip to Content*, sincronização automática de `<html lang>`, `aria-live` para notificações Toast e suporte a `prefers-reduced-motion`.

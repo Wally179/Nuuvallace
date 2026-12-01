@@ -33,9 +33,9 @@ describe('CatalogPage - Search & Filter Interaction', () => {
 
   it('loads and displays game cards', async () => {
     renderWithProviders()
-    // Wait for loading to complete and games to appear
+    // Wait for loading to complete and games to appear (both spotlight and catalog grid)
     await waitFor(() => {
-      expect(screen.getByText('The Witcher 3: Wild Hunt')).toBeInTheDocument()
+      expect(screen.getAllByText('The Witcher 3: Wild Hunt').length).toBeGreaterThanOrEqual(1)
     }, { timeout: 3000 })
   })
 

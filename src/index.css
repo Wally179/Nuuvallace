@@ -23,12 +23,12 @@
   --color-surface-800: #161427;
   --color-surface-700: #1e1b34;
   --color-surface-600: #2a2645;
-  --color-surface-500: #3d3860;
-  --color-surface-400: #5c5685;
-  --color-surface-300: #8b84b3;
-  --color-surface-200: #b8b3d4;
-  --color-surface-100: #dddaf0;
-  --color-surface-50: #f0eef8;
+  --color-surface-500: #6b6496;
+  --color-surface-400: #938cb8;
+  --color-surface-300: #b2acd0;
+  --color-surface-200: #d1cde6;
+  --color-surface-100: #eeeaf9;
+  --color-surface-50: #f7f5fc;
 
   /* Accent Colors */
   --color-accent-emerald: #10b981;
@@ -38,6 +38,8 @@
 
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Custom animations */
   --animate-skeleton: skeleton 1.8s ease-in-out infinite;
@@ -73,7 +75,7 @@
 }
 
 /* ============================================
-   Base Styles
+   Base Styles & Typography
    ============================================ */
 
 html {
@@ -97,26 +99,36 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Dark mode (default) */
 .dark body {
   background-color: var(--color-surface-950);
   color: var(--color-surface-100);
 }
 
-/* Light mode */
+/* Light mode — Neutral editorial Slate palette (WCAG AA+ contrast) */
 .light {
-  /* Invert surface colors for light mode */
-  --color-surface-950: #eff6ff; /* Page background (Tailwind blue-50) */
-  --color-surface-900: #dbeafe; /* Slightly darker (blue-100) */
-  --color-surface-800: #f5faff; /* Cards (almost white with blue tint) */
-  --color-surface-700: #bfdbfe; /* Borders (blue-200) */
-  --color-surface-600: #93c5fd; /* Borders dark (blue-300) */
-  --color-surface-500: #60a5fa; /* Muted text (blue-400) */
-  --color-surface-400: #3b82f6; /* Normal text (blue-500) */
-  --color-surface-300: #1e40af; /* Titles (blue-800) */
-  --color-surface-200: #1e3a8a; /* Strong titles (blue-900) */
-  --color-surface-100: #172554; /* Primary text (blue-950) */
-  --color-surface-50:  #080e21; /* Extreme contrast */
+  --color-surface-950: #f8fafc; /* Page background (slate-50) */
+  --color-surface-900: #f1f5f9; /* Elevated/inset surface (slate-100) */
+  --color-surface-800: #ffffff; /* Cards (pure white) */
+  --color-surface-700: #e2e8f0; /* Subtle borders & skeleton base (slate-200) */
+  --color-surface-600: #cbd5e1; /* Stronger borders (slate-300) */
+  --color-surface-500: #64748b; /* Secondary/muted text (slate-500, >= 4.7:1 on white) */
+  --color-surface-400: #475569; /* Normal muted text (slate-600, >= 7:1 on white) */
+  --color-surface-300: #334155; /* Subheadings (slate-700) */
+  --color-surface-200: #1e293b; /* Strong labels (slate-800) */
+  --color-surface-100: #0f172a; /* Primary text (slate-900) */
+  --color-surface-50:  #020617; /* Maximum contrast (slate-950) */
+  --color-brand-300: #4338ca;   /* Brand links readable on light bg */
+  --color-brand-400: #4f46e5;   /* Brand accents readable on light bg */
 }
 
 .light body {
@@ -182,15 +194,15 @@ body {
    ============================================ */
 
 .glass {
-  background: rgba(22, 20, 39, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(99, 102, 241, 0.1);
+  background: rgba(15, 13, 26, 0.8);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.14);
 }
 
 .light .glass {
-  background: rgba(248, 250, 252, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(99, 102, 241, 0.15);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .gradient-text {
@@ -201,14 +213,14 @@ body {
 }
 
 .card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 12px 36px rgba(99, 102, 241, 0.16);
 }
 
 .light .card-hover:hover {
-  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
 }

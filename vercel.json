@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/proxy/steam/:path*",
+      "destination": "https://store.steampowered.com/:path*"
+    },
+    {
+      "source": "/proxy/protondb/:path*",
+      "destination": "https://www.protondb.com/:path*"
+    },
+    {
+      "source": "/proxy/gamerpower/:path*",
+      "destination": "https://www.gamerpower.com/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

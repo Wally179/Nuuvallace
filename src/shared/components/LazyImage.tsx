@@ -1,6 +1,6 @@
 import { useIntersectionObserver } from '@/shared/hooks'
-import { cn } from '@/shared/utils'
-import { useState, useCallback } from 'react'
+import { cn, getSteamImageCandidates } from '@/shared/utils'
+import { useState, useCallback, useMemo } from 'react'
 
 interface LazyImageProps {
   src: string
@@ -8,25 +8,38 @@ interface LazyImageProps {
   className?: string
   width?: number
   height?: number
+  steamAppId?: number
+  priority?: boolean
 }
 
-/**
- * Lazy-loaded image component using IntersectionObserver.
- * 
- * Features:
- * - Only loads when entering viewport (with 100px rootMargin for preloading)
- * - Smooth fade-in transition on load
- * - Fallback skeleton while loading
- * - Graceful error handling with placeholder
- * - Native loading="lazy" and decoding="async" for additional browser-level optimization
- */
-export function LazyImage({ src, alt, className, width, height }: LazyImageProps) {
+function LazyImageInner({
+  candidates,
+  alt,
+  className,
+  width,
+  height,
+  priority = false,
+}: {
+  candidates: string[]
+  alt: string
+  className?: string
+  width?: number
+  height?: number
+  priority?: boolean
+}) {
+  const [attempt, setAttempt] = useState(0)
   const [loaded, setLoaded] = useState(false)
-  const [error, setError] = useState(false)
   const { ref, isIntersecting } = useIntersectionObserver({ triggerOnce: true })
 
+  const hasError = attempt >= candidates.length
+  const currentSrc = candidates[attempt]
+  const shouldRender = priority || isIntersecting
+
   const handleLoad = useCallback(() => setLoaded(true), [])
-  const handleError = useCallback(() => setError(true), [])
+  const handleError = useCallback(() => {
+    setLoaded(false)
+    setAttempt(prev => prev + 1)
+  }, [])
 
   return (
     <div
@@ -35,12 +48,12 @@ export function LazyImage({ src, alt, className, width, height }: LazyImageProps
       style={{ width, height }}
     >
       {/* Skeleton placeholder */}
-      {!loaded && !error && (
+      {!loaded && !hasError && (
         <div className="absolute inset-0 animate-skeleton bg-surface-700" />
       )}
 
       {/* Error fallback */}
-      {error && (
+      {hasError && (
         <div className="absolute inset-0 flex items-center justify-center bg-surface-800 text-surface-500">
           <svg
             className="w-8 h-8"
@@ -59,12 +72,14 @@ export function LazyImage({ src, alt, className, width, height }: LazyImageProps
         </div>
       )}
 
-      {/* Actual image — only rendered when in viewport */}
-      {isIntersecting && !error && (
+      {/* Actual image with automatic CDN mirror fallback */}
+      {shouldRender && !hasError && (
         <img
-          src={src}
+          key={currentSrc}
+          src={currentSrc}
           alt={alt}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
           onLoad={handleLoad}
           onError={handleError}
@@ -75,5 +90,25 @@ export function LazyImage({ src, alt, className, width, height }: LazyImageProps
         />
       )}
     </div>
+  )
+}
+
+/**
+ * Lazy-loaded image component using IntersectionObserver and multi-CDN Steam fallback.
+ * Keyed by `src` so changing `src` automatically resets load/error state cleanly.
+ */
+export function LazyImage({ src, alt, className, width, height, steamAppId, priority }: LazyImageProps) {
+  const candidates = useMemo(() => getSteamImageCandidates(src, steamAppId), [src, steamAppId])
+
+  return (
+    <LazyImageInner
+      key={src}
+      candidates={candidates}
+      alt={alt}
+      className={className}
+      width={width}
+      height={height}
+      priority={priority}
+    />
   )
 }

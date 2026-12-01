@@ -1,11 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router'
-import { Layout } from '@/shared/components'
+import { Layout, Skeleton, ErrorBoundary } from '@/shared/components'
 import { ThemeProvider } from '@/shared/theme'
 import { I18nProvider } from '@/shared/i18n'
-import { Skeleton, ErrorBoundary } from '@/shared/components'
 
-// Code-split routes — each page is a separate chunk
 const CatalogPage = lazy(() =>
   import('@/features/catalog/CatalogPage').then(m => ({ default: m.CatalogPage }))
 )
@@ -17,6 +15,15 @@ const CartPage = lazy(() =>
 )
 const WishlistPage = lazy(() =>
   import('@/features/wishlist/WishlistPage').then(m => ({ default: m.WishlistPage }))
+)
+const DealsPage = lazy(() =>
+  import('@/features/deals/DealsPage').then(m => ({ default: m.DealsPage }))
+)
+const LibraryPage = lazy(() =>
+  import('@/features/library/LibraryPage').then(m => ({ default: m.LibraryPage }))
+)
+const NotFoundPage = lazy(() =>
+  import('@/shared/components/NotFoundPage').then(m => ({ default: m.NotFoundPage }))
 )
 
 function PageLoading() {
@@ -60,6 +67,14 @@ export function App() {
                   }
                 />
                 <Route
+                  path="/deals"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <DealsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
                   path="/game/:slug"
                   element={
                     <Suspense fallback={<PageLoading />}>
@@ -80,6 +95,22 @@ export function App() {
                   element={
                     <Suspense fallback={<PageLoading />}>
                       <WishlistPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/library"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <LibraryPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="*"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <NotFoundPage />
                     </Suspense>
                   }
                 />

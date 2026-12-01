@@ -15,6 +15,44 @@ export default defineConfig({
       '@': resolve(__dirname, './src'),
     },
   },
+  server: {
+    proxy: {
+      '/proxy/steam': {
+        target: 'https://store.steampowered.com',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/proxy\/steam/, ''),
+      },
+      '/proxy/protondb': {
+        target: 'https://www.protondb.com',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/proxy\/protondb/, ''),
+      },
+      '/proxy/gamerpower': {
+        target: 'https://www.gamerpower.com',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/proxy\/gamerpower/, ''),
+      },
+    },
+  },
+  preview: {
+    proxy: {
+      '/proxy/steam': {
+        target: 'https://store.steampowered.com',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/proxy\/steam/, ''),
+      },
+      '/proxy/protondb': {
+        target: 'https://www.protondb.com',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/proxy\/protondb/, ''),
+      },
+      '/proxy/gamerpower': {
+        target: 'https://www.gamerpower.com',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/proxy\/gamerpower/, ''),
+      },
+    },
+  },
   build: {
     rollupOptions: {
       output: {

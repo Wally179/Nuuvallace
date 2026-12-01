@@ -4,9 +4,8 @@ import { getDiscountedPrice } from '@/shared/utils'
 
 /**
  * Simulates network delay for realistic loading states.
- * Random between min and max ms to simulate real-world variance.
  */
-function simulateDelay(min = 300, max = 800): Promise<void> {
+function simulateDelay(min = 120, max = 320): Promise<void> {
   const delay = Math.floor(Math.random() * (max - min + 1)) + min
   return new Promise(resolve => setTimeout(resolve, delay))
 }
@@ -39,7 +38,6 @@ function sortGames(gameList: Game[], sort: SortOption): Game[] {
       return sorted.sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime())
     case 'relevance':
     default:
-      // Featured first, then by rating
       return sorted.sort((a, b) => {
         if (a.featured !== b.featured) return a.featured ? -1 : 1
         return (b.metacriticScore ?? 0) - (a.metacriticScore ?? 0)
@@ -48,12 +46,18 @@ function sortGames(gameList: Game[], sort: SortOption): Game[] {
 }
 
 /**
- * Filter games by search query (fuzzy title match).
+ * Filter games by search query across title, developer, publisher, and tags.
  */
 function matchesSearch(game: Game, search: string): boolean {
-  if (!search.trim()) return true
-  const query = search.toLowerCase()
-  return game.title.toLowerCase().includes(query)
+  const trimmed = search.trim().toLowerCase()
+  if (!trimmed) return true
+
+  return (
+    game.title.toLowerCase().includes(trimmed) ||
+    game.developer.toLowerCase().includes(trimmed) ||
+    game.publisher.toLowerCase().includes(trimmed) ||
+    game.tags.some(tag => tag.toLowerCase().includes(trimmed))
+  )
 }
 
 /**
@@ -63,33 +67,27 @@ export async function getGames(params: CatalogParams): Promise<PaginatedResponse
   await simulateDelay()
 
   let filtered = games.filter(game => {
-    // Search
     if (!matchesSearch(game, params.filters.search)) return false
 
-    // Genres
     if (params.filters.genres.length > 0) {
       if (!params.filters.genres.some(g => game.genres.includes(g))) return false
     }
 
-    // Platforms
     if (params.filters.platforms.length > 0) {
       if (!params.filters.platforms.some(p => game.platforms.includes(p))) return false
     }
 
-    // Price range
     const price = effectivePrice(game)
     if (price < params.filters.priceRange[0] || price > params.filters.priceRange[1]) return false
 
-    // On sale only
     if (params.filters.onSaleOnly && game.discountPercent === 0) return false
+    if (params.filters.freeOnly && game.price > 0) return false
 
     return true
   })
 
-  // Sort
   filtered = sortGames(filtered, params.sort)
 
-  // Paginate
   const start = (params.page - 1) * params.pageSize
   const end = start + params.pageSize
   const paginated = filtered.slice(start, end)
@@ -107,15 +105,23 @@ export async function getGames(params: CatalogParams): Promise<PaginatedResponse
  * Get a single game by slug.
  */
 export async function getGameBySlug(slug: string): Promise<Game | null> {
-  await simulateDelay(200, 500)
+  await simulateDelay(120, 280)
   return games.find(g => g.slug === slug) ?? null
 }
 
 /**
- * Search games by query string (for autocomplete).
+ * Search games synchronously or asynchronously for instant autocomplete & Command Palette.
  */
-export async function searchGames(query: string, limit = 5): Promise<Game[]> {
-  await simulateDelay(100, 300)
+export async function searchGames(query: string, limit = 8): Promise<Game[]> {
+  await simulateDelay(60, 140)
+  if (!query.trim()) return []
+  return games.filter(g => matchesSearch(g, query)).slice(0, limit)
+}
+
+/**
+ * Synchronous search helper for instant zero-flicker palette filtering.
+ */
+export function searchGamesInstant(query: string, limit = 8): Game[] {
   if (!query.trim()) return []
   return games.filter(g => matchesSearch(g, query)).slice(0, limit)
 }
@@ -124,7 +130,7 @@ export async function searchGames(query: string, limit = 5): Promise<Game[]> {
  * Get all available genres from the catalog.
  */
 export async function getGenres(): Promise<Genre[]> {
-  await simulateDelay(100, 200)
+  await simulateDelay(60, 120)
   const genreSet = new Set<Genre>()
   games.forEach(g => g.genres.forEach(genre => genreSet.add(genre)))
   return Array.from(genreSet).sort()
@@ -134,16 +140,33 @@ export async function getGenres(): Promise<Genre[]> {
  * Get all available platforms from the catalog.
  */
 export async function getPlatforms(): Promise<Platform[]> {
-  await simulateDelay(100, 200)
+  await simulateDelay(60, 120)
   const platformSet = new Set<Platform>()
   games.forEach(g => g.platforms.forEach(p => platformSet.add(p)))
   return Array.from(platformSet).sort()
 }
 
 /**
- * Get featured games for the hero section.
+ * Get featured games for the hero spotlight carousel.
  */
 export async function getFeaturedGames(): Promise<Game[]> {
-  await simulateDelay(200, 400)
+  await simulateDelay(100, 220)
   return games.filter(g => g.featured)
+}
+
+/**
+ * Get related games scored by overlapping genres and tags.
+ */
+export function getRelatedGames(target: Game, limit = 4): Game[] {
+  return games
+    .filter(g => g.id !== target.id)
+    .map(g => {
+      const genreOverlap = g.genres.filter(genre => target.genres.includes(genre)).length * 3
+      const tagOverlap = g.tags.filter(tag => target.tags.includes(tag)).length * 2
+      const sameDev = g.developer === target.developer ? 2 : 0
+      return { game: g, score: genreOverlap + tagOverlap + sameDev }
+    })
+    .sort((a, b) => b.score - a.score || (b.game.metacriticScore ?? 0) - (a.game.metacriticScore ?? 0))
+    .slice(0, limit)
+    .map(entry => entry.game)
 }

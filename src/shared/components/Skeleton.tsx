@@ -11,7 +11,6 @@ interface SkeletonProps {
 /**
  * Skeleton loading component.
  * Supports rectangle, circle, and multi-line text variants.
- * Uses CSS animation from our design system for consistent pulse effect.
  */
 export function Skeleton({
   className,
@@ -20,7 +19,7 @@ export function Skeleton({
   height,
   lines = 1,
 }: SkeletonProps) {
-  const baseClasses = 'animate-skeleton rounded bg-surface-700 dark:bg-surface-700 light:bg-gray-200'
+  const baseClasses = 'animate-skeleton rounded bg-surface-700'
 
   if (variant === 'text' && lines > 1) {
     return (
@@ -67,8 +66,8 @@ export function Skeleton({
  */
 export function GameCardSkeleton() {
   return (
-    <div className="rounded-xl overflow-hidden bg-surface-800 dark:bg-surface-800">
-      <Skeleton className="w-full h-44 rounded-none" />
+    <div className="rounded-xl overflow-hidden bg-surface-800 border border-surface-700/40">
+      <Skeleton className="w-full aspect-video rounded-none" />
       <div className="p-4 space-y-3">
         <Skeleton className="h-5 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
